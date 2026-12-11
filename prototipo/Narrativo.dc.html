@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jogador — Modo Narrativo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A78BFA;text-decoration:none}a:hover{color:#C4B5FD}
+button{font-family:inherit;cursor:pointer}
+input[type=range]{accent-color:#7C5CFF;width:100%;margin:0}
+</style>
+</helmet>
+<div style="width:100%;height:100vh;min-height:720px;display:flex;flex-direction:column;background:#0D0F14;color:#F3F4F6;font-family:Inter,sans-serif">
+  <header style="min-height:60px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:#161922;border-bottom:1px solid rgba(255,255,255,0.08)">
+    <div style="display:flex;align-items:center;gap:14px">
+      <a href="Artboard-8xon.dc.html" aria-label="Voltar ao lobby" style="display:flex"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#7C5CFF" stroke-width="2.2"/><polygon points="16,8 23,20 9,20" stroke="#F3F4F6" stroke-width="1.6"/><circle cx="16" cy="16" r="2" fill="#F59E0B"/></svg></a>
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:18px">Taverna do Corvo Caolho</h1>
+      <span style="font-size:12px;font-weight:600;color:#C4B5FD;background:rgba(124,92,255,0.16);border-radius:999px;padding:4px 10px">Modo Narrativo</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="Combate.dc.html" style="display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #F59E0B;color:#FBBF24;font-size:13px;font-weight:600">Simular início do combate →</a>
+      <button onClick="{{ toggleDiary }}" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#1F2430;color:#F3F4F6;font-size:13px;font-weight:600">{{ diaryLabel }}</button>
+    </div>
+  </header>
+
+  <div style="flex:1;min-height:0;display:flex">
+    <main style="flex:1;min-width:0;position:relative;overflow:hidden;background:#12141C">
+      <svg width="100%" height="100%" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" role="img" aria-label="Interior de uma taverna numa noite chuvosa, com lareira acesa">
+        <rect width="1440" height="640" fill="#14121A"/>
+        <rect y="470" width="1440" height="170" fill="#1E1714"/>
+        <path d="M0 510h1440M0 560h1440M0 615h1440" stroke="#2C211B" stroke-width="3"/>
+        <path d="M0 60h1440" stroke="#2C211B" stroke-width="30"/>
+        <path d="M240 60v410M1180 60v410" stroke="#2C211B" stroke-width="26"/>
+        <rect x="360" y="120" width="250" height="230" rx="125" fill="#1B2A40" stroke="#3A2C22" stroke-width="14"/>
+        <path d="M485 120v230M360 245h250" stroke="#3A2C22" stroke-width="8"/>
+        <circle cx="540" cy="185" r="26" fill="#C9D4E8" opacity="0.7"/>
+        <path d="M390 160l-14 40M430 190l-14 40M470 150l-14 40M520 260l-14 40M570 230l-14 40M420 280l-14 40M580 160l-14 40M455 300l-12 32" stroke="#8FB0D8" stroke-width="2" opacity="0.6"/>
+        <ellipse cx="920" cy="440" rx="320" ry="180" fill="#F59E0B" opacity="0.08"/>
+        <ellipse cx="920" cy="440" rx="190" ry="120" fill="#F59E0B" opacity="0.10"/>
+        <path d="M800 470V270q0-60 120-60t120 60v200z" fill="#2A2530"/>
+        <path d="M845 470V330q0-45 75-45t75 45v140z" fill="#0E0B0D"/>
+        <path d="M875 468q-15-45 25-80 0 30 20 35 5-45 35-65-8 45 15 65 20 25 0 45z" fill="#EA7A17"/>
+        <path d="M900 468q-8-25 20-48 0 22 20 28 10 10 2 20z" fill="#FCD34D"/>
+        <rect x="778" y="250" width="284" height="20" fill="#3A3240"/>
+        <ellipse cx="500" cy="478" rx="150" ry="20" fill="#3A2A1F"/>
+        <path d="M500 490v100" stroke="#3A2A1F" stroke-width="22"/>
+        <rect x="455" y="438" width="22" height="36" fill="#8A6A3A"/><rect x="530" y="446" width="20" height="28" fill="#8A6A3A"/>
+        <path d="M1180 500v-150q0-40 45-40t45 40v10q50 20 55 90v50z" fill="#0B090D"/>
+        <circle cx="1225" cy="290" r="38" fill="#0B090D"/>
+      </svg>
+
+      <div style="position:absolute;top:20px;left:20px;background:rgba(13,15,20,0.88);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 14px">
+        <span style="display:block;font-size:11px;font-weight:600;letter-spacing:0.08em;color:#9CA3AF">DISTRITO DAS DOCAS · MEIA-NOITE</span>
+        <span style="font-size:13px">Chuva forte batendo nas janelas</span>
+      </div>
+
+      <div style="position:absolute;left:20px;bottom:20px;right:20px;max-width:520px;display:flex;gap:14px;background:rgba(13,15,20,0.92);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px">
+        <div style="flex:none;width:56px;height:56px;border-radius:10px;background:#3A2C22;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#FBBF24">GA</div>
+        <div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Garrick, o Taverneiro</span>
+          <p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#D1D5DB">“Ninguém entra na cripta velha depois do toque de recolher sem pagar o preço…”</p>
+        </div>
+      </div>
+    </main>
+
+    <sc-if value="{{ diaryOpen }}" hint-placeholder-val="{{ false }}">
+      <aside style="width:360px;flex:none;display:flex;flex-direction:column;gap:12px;padding:20px;background:#161922;border-left:1px solid rgba(255,255,255,0.08);overflow:auto">
+        <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:18px">Diário</h2>
+        <a href="Pista.dc.html" style="display:block;background:#0D0F14;border:1px solid rgba(245,158,11,0.5);border-radius:10px;padding:14px;color:#F3F4F6">
+          <span style="display:block;font-size:11px;font-weight:600;color:#FBBF24">NOVA PISTA</span>
+          <span style="display:block;font-size:14px;font-weight:600;margin-top:4px">Carta Selada do Conselheiro →</span>
+        </a>
+        <div style="background:#0D0F14;border-radius:10px;padding:14px;font-size:13px;line-height:1.6;color:#D1D5DB"><strong style="color:#F3F4F6">Sessão #11</strong><br>O grupo chegou ao porto e descobriu que a guarda está sendo subornada.</div>
+        <div style="background:#0D0F14;border-radius:10px;padding:14px;font-size:13px;line-height:1.6;color:#D1D5DB"><strong style="color:#F3F4F6">NPC · Garrick</strong><br>Taverneiro. Sabe mais sobre a cripta do que admite.</div>
+      </aside>
+    </sc-if>
+  </div>
+
+  <footer style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#161922;border-top:1px solid rgba(255,255,255,0.08)">
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+        <div style="width:150px;background:#0D0F14;border:1px solid {{ p.ring }};border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">{{ p.name }}</span><span style="font-family:'JetBrains Mono',monospace;color:#9CA3AF">{{ p.vol }}%</span></div>
+          <input type="range" min="0" max="100" value="{{ p.vol }}" onChange="{{ p.change }}" aria-label="{{ p.label }}">
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button onClick="{{ roll }}" style="min-height:44px;padding:0 16px;border-radius:10px;border:none;background:#6A48F5;color:#FFFFFF;font-weight:600;font-size:13px">Rolar d20</button>
+      <span style="min-width:44px;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#FBBF24" aria-live="polite">{{ result }}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:#0D0F14;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px 14px">
+      <div><span style="display:block;font-size:13px;font-weight:600">Chuva &amp; Lareira · Loop</span><span style="font-size:11px;color:#9CA3AF">Sincronizado pelo Mestre</span></div>
+      <div style="width:90px"><input type="range" min="0" max="100" value="{{ music }}" onChange="{{ setMusic }}" aria-label="Volume da trilha"></div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  state = { diary: false, vols: [80, 65, 100, 40], music: 60, result: '–' };
+  renderVals() {
+    const names = ['Bruno (GM)', 'Você', 'Bia', 'Léo'];
+    return {
+      diaryOpen: this.state.diary,
+      diaryLabel: this.state.diary ? 'Fechar Diário' : 'Abrir Diário',
+      toggleDiary: () => this.setState({ diary: !this.state.diary }),
+      people: names.map((name, i) => ({
+        name, vol: this.state.vols[i], label: 'Volume de ' + name,
+        ring: i === 0 ? '#10B981' : 'rgba(255,255,255,0.08)',
+        change: (e) => { const vols = this.state.vols.slice(); vols[i] = Number(e.target.value); this.setState({ vols }); }
+      })),
+      music: this.state.music,
+      setMusic: (e) => this.setState({ music: Number(e.target.value) }),
+      result: this.state.result,
+      roll: () => this.setState({ result: Math.floor(Math.random() * 20) + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

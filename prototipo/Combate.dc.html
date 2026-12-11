@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jogador — Modo Combate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A78BFA;text-decoration:none}a:hover{color:#C4B5FD}
+button{font-family:inherit;cursor:pointer}
+input[type=range]{accent-color:#7C5CFF;width:100%;margin:0}
+</style>
+</helmet>
+<div style="width:100%;height:100vh;min-height:760px;display:flex;flex-direction:column;background:#0D0F14;color:#F3F4F6;font-family:Inter,sans-serif">
+  <header style="min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:#161922;border-bottom:1px solid rgba(255,255,255,0.08)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="Narrativo.dc.html" aria-label="Voltar ao modo narrativo" style="display:flex"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#7C5CFF" stroke-width="2.2"/><polygon points="16,8 23,20 9,20" stroke="#F3F4F6" stroke-width="1.6"/><circle cx="16" cy="16" r="2" fill="#F59E0B"/></svg></a>
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:18px">Cripta Velha</h1>
+      <span style="font-size:12px;font-weight:700;color:#090B0F;background:#F59E0B;border-radius:999px;padding:4px 10px">Combate · Rodada 2</span>
+    </div>
+    <ol aria-label="Ordem de iniciativa" style="display:flex;gap:8px;list-style:none;margin:0;padding:0;font-size:13px">
+      <li style="padding:8px 12px;border-radius:10px;background:#0D0F14;color:#9CA3AF"><b style="font-family:'JetBrains Mono',monospace">21</b> Goblin</li>
+      <li style="padding:7px 12px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid #F59E0B;color:#FBBF24;font-weight:700"><b style="font-family:'JetBrains Mono',monospace">18</b> Kaelen · Seu turno</li>
+      <li style="padding:8px 12px;border-radius:10px;background:#0D0F14;color:#9CA3AF"><b style="font-family:'JetBrains Mono',monospace">14</b> Ogro</li>
+      <li style="padding:8px 12px;border-radius:10px;background:#0D0F14;color:#9CA3AF"><b style="font-family:'JetBrains Mono',monospace">11</b> Lyra</li>
+    </ol>
+    <div style="display:flex;gap:8px">
+      <a href="Pista.dc.html" style="display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #F59E0B;color:#FBBF24;font-size:13px;font-weight:600">Nova pista</a>
+      <button onClick="{{ togglePanel }}" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#1F2430;color:#F3F4F6;font-size:13px;font-weight:600">{{ panelLabel }}</button>
+    </div>
+  </header>
+
+  <div style="flex:1;min-height:0;display:flex">
+    <main style="flex:1;min-width:0;position:relative;background:#090B0F">
+      <svg width="100%" height="100%" viewBox="0 0 960 576" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0" role="img" aria-label="Mapa tático da cripta com Kaelen, Lyra, um goblin e um ogro">
+        <defs><pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#FFFFFF" stroke-opacity="0.09"/></pattern></defs>
+        <path d="M48 48H576V144H912V528H336V432H48Z" fill="#232733"/>
+        <rect width="960" height="576" fill="url(#g)"/>
+        <path d="M48 48H576V144H912V528H336V432H48Z" fill="none" stroke="#5B6277" stroke-width="6"/>
+        <g fill="#3A4052"><rect x="624" y="192" width="48" height="48"/><rect x="624" y="384" width="48" height="48"/><rect x="192" y="144" width="48" height="48"/></g>
+        <circle cx="360" cy="264" r="150" fill="#7C5CFF" fill-opacity="0.10" stroke="#A78BFA" stroke-width="2" stroke-dasharray="8 6"/>
+        <text x="360" y="104" text-anchor="middle" fill="#C4B5FD" font-family="JetBrains Mono, monospace" font-size="14">Movimento 9 m</text>
+        <circle cx="360" cy="264" r="29" fill="none" stroke="#F59E0B" stroke-width="3"/>
+        <g font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13" text-anchor="middle" fill="#F3F4F6">
+          <circle cx="360" cy="264" r="22" fill="#1F2430" stroke="#10B981" stroke-width="3"/><text x="360" y="269">KAE</text>
+          <circle cx="264" cy="360" r="22" fill="#1F2430" stroke="#10B981" stroke-width="3"/><text x="264" y="365">LYR</text>
+          <circle cx="504" cy="216" r="22" fill="#3B1D22" stroke="#EF4444" stroke-width="3"/><text x="504" y="221">GOB</text>
+          <circle cx="744" cy="336" r="44" fill="#3B1D22" stroke="#EF4444" stroke-width="3"/><text x="744" y="341">OGRO</text>
+        </g>
+        <g fill="#10B981"><rect x="338" y="298" width="37" height="5" rx="2"/><rect x="242" y="388" width="38" height="5" rx="2"/></g>
+        <g fill="#EF4444"><rect x="482" y="244" width="20" height="5" rx="2"/><rect x="710" y="388" width="50" height="5" rx="2"/></g>
+      </svg>
+    </main>
+
+    <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ true }}">
+      <aside style="width:372px;flex:none;display:flex;flex-direction:column;background:#161922;border-left:1px solid rgba(255,255,255,0.08);overflow:auto">
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:18px">Kaelen · Guerreiro Arcano 5</h2>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span>Pontos de Vida</span><b style="font-family:'JetBrains Mono',monospace;color:#34D399">38 / 45</b></div>
+          <div style="height:8px;border-radius:999px;background:#0D0F14"><div style="width:84%;height:100%;border-radius:999px;background:#10B981"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span>Mana</span><b style="font-family:'JetBrains Mono',monospace;color:#22D3EE">14 / 20</b></div>
+          <div style="height:8px;border-radius:999px;background:#0D0F14"><div style="width:70%;height:100%;border-radius:999px;background:#06B6D4"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid rgba(255,255,255,0.08)">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+            <button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height:44px;background:none;border:none;border-bottom:2px solid {{ t.line }};color:{{ t.color }};font-size:13px;font-weight:600">{{ t.label }}</button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ isSheet }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center;font-family:'JetBrains Mono',monospace">
+              <div style="background:#0D0F14;border-radius:6px;padding:6px 0"><div style="font-size:11px;color:#9CA3AF">FOR</div><b>+3</b></div>
+              <div style="background:#0D0F14;border-radius:6px;padding:6px 0"><div style="font-size:11px;color:#9CA3AF">DES</div><b>+2</b></div>
+              <div style="background:#0D0F14;border-radius:6px;padding:6px 0"><div style="font-size:11px;color:#9CA3AF">CON</div><b>+2</b></div>
+              <div style="background:#0D0F14;border-radius:6px;padding:6px 0"><div style="font-size:11px;color:#9CA3AF">INT</div><b>+4</b></div>
+              <div style="background:#0D0F14;border-radius:6px;padding:6px 0"><div style="font-size:11px;color:#9CA3AF">SAB</div><b>+1</b></div>
+              <div style="background:#0D0F14;border-radius:6px;padding:6px 0"><div style="font-size:11px;color:#9CA3AF">CAR</div><b>0</b></div>
+            </div>
+            <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#9CA3AF">AÇÕES · 1 CLIQUE PARA ROLAR</span>
+            <sc-for list="{{ actions }}" as="a" hint-placeholder-count="3">
+              <button onClick="{{ a.roll }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#0D0F14;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;color:#F3F4F6">
+                <span><span style="display:block;font-size:14px;font-weight:600">{{ a.name }}</span><span style="display:block;font-size:12px;color:#9CA3AF;margin-top:2px">{{ a.info }}</span></span>
+                <span style="flex:none;background:#6A48F5;border-radius:6px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700">{{ a.formula }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isSpells }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:16px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+            <div style="background:#0D0F14;border-radius:10px;padding:12px;display:flex;justify-content:space-between"><span>Raio Arcano</span><span style="color:#22D3EE">2 PM</span></div>
+            <div style="background:#0D0F14;border-radius:10px;padding:12px;display:flex;justify-content:space-between"><span>Escudo Místico</span><span style="color:#22D3EE">3 PM</span></div>
+            <div style="background:#0D0F14;border-radius:10px;padding:12px;display:flex;justify-content:space-between"><span>Poção de Cura</span><span style="color:#9CA3AF">×2</span></div>
+            <div style="background:#0D0F14;border-radius:10px;padding:12px;display:flex;justify-content:space-between"><span>Corda (15 m)</span><span style="color:#9CA3AF">×1</span></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isDiary }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:16px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+            <a href="Pista.dc.html" style="background:#0D0F14;border:1px solid rgba(245,158,11,0.5);border-radius:10px;padding:12px;color:#F3F4F6">Carta Selada do Conselheiro →</a>
+            <div style="background:#0D0F14;border-radius:10px;padding:12px;line-height:1.5;color:#D1D5DB">Garrick avisou: a cripta tem um preço para quem entra à noite.</div>
+          </div>
+        </sc-if>
+      </aside>
+    </sc-if>
+  </div>
+
+  <footer style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#161922;border-top:1px solid rgba(255,255,255,0.08)">
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+        <div style="width:140px;background:#0D0F14;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">{{ p.name }}</span><span style="font-family:'JetBrains Mono',monospace;color:#9CA3AF">{{ p.vol }}%</span></div>
+          <input type="range" min="0" max="100" value="{{ p.vol }}" onChange="{{ p.change }}" aria-label="{{ p.label }}">
+        </div>
+      </sc-for>
+    </div>
+    <div aria-live="polite" style="display:flex;align-items:center;gap:12px;background:#0D0F14;border:1px solid {{ logBorder }};border-radius:10px;padding:10px 14px;font-size:13px">
+      <span style="color:#9CA3AF">{{ logText }}</span>
+      <b style="font-family:'JetBrains Mono',monospace;font-size:20px;color:{{ logColor }}">{{ logTotal }}</b>
+    </div>
+    <span style="font-size:12px;color:#9CA3AF">Trilha: <b style="color:#F3F4F6">Combate</b> · Loop</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  state = { open: true, tab: 'sheet', vols: [80, 65, 100, 40], log: { text: 'Espada Longa · 1d20 [17] + 7', total: 24, crit: false, fail: false } };
+  renderVals() {
+    const s = this.state;
+    const roll = (name, mod) => () => {
+      const d = Math.floor(Math.random() * 20) + 1;
+      this.setState({ log: { text: name + ' · 1d20 [' + d + '] + ' + mod, total: d + mod, crit: d === 20, fail: d === 1 } });
+    };
+    const names = ['Bruno (GM)', 'Você', 'Bia', 'Léo'];
+    return {
+      panelOpen: s.open,
+      panelLabel: s.open ? 'Recolher ficha' : 'Abrir ficha',
+      togglePanel: () => this.setState({ open: !s.open }),
+      tabs: [['sheet', 'Ficha'], ['spells', 'Magias e itens'], ['diary', 'Diário']].map(([id, label]) => ({
+        label, on: s.tab === id, line: s.tab === id ? '#7C5CFF' : 'transparent',
+        color: s.tab === id ? '#F3F4F6' : '#9CA3AF', pick: () => this.setState({ tab: id })
+      })),
+      isSheet: s.tab === 'sheet', isSpells: s.tab === 'spells', isDiary: s.tab === 'diary',
+      actions: [
+        { name: 'Espada Longa Rúnica', info: 'Corpo a corpo · 1d8+4 corte', formula: '1d20+7', roll: roll('Espada Longa', 7) },
+        { name: 'Raio Arcano', info: 'Alcance 18 m · 2d10 energia', formula: '1d20+8', roll: roll('Raio Arcano', 8) },
+        { name: 'Teste de Percepção', info: 'Ouvir, observar, notar', formula: '1d20+4', roll: roll('Percepção', 4) }
+      ],
+      people: names.map((name, i) => ({
+        name, vol: s.vols[i], label: 'Volume de ' + name,
+        change: (e) => { const vols = s.vols.slice(); vols[i] = Number(e.target.value); this.setState({ vols }); }
+      })),
+      logText: s.log.crit ? 'CRÍTICO! ' + s.log.text : s.log.fail ? 'Falha crítica · ' + s.log.text : s.log.text,
+      logTotal: s.log.total,
+      logColor: s.log.crit ? '#34D399' : s.log.fail ? '#FCA5A5' : '#FBBF24',
+      logBorder: s.log.crit ? '#10B981' : s.log.fail ? '#EF4444' : 'rgba(255,255,255,0.08)'
+    };
+  }
+}
+</script>
+</body>
+</html>

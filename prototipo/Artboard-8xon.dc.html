@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lobby da sessão</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A78BFA;text-decoration:none}a:hover{color:#C4B5FD}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:100%;min-height:810px;box-sizing:border-box;display:flex;flex-direction:column;background:#090B0F;color:#F3F4F6;font-family:Inter,sans-serif;background-image:linear-gradient(to right,rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:40px 40px">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:20px 32px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#7C5CFF" stroke-width="2.2" stroke-linejoin="round"/><polygon points="16,8 23,20 9,20" stroke="#F3F4F6" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 3v5M28 10l-5 10M4 10l5 10" stroke="#7C5CFF" stroke-width="1.8"/><circle cx="16" cy="16" r="2" fill="#F59E0B"/></svg>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px">VERTEX</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#C4B5FD;border:1px solid rgba(124,92,255,0.4);border-radius:6px;padding:2px 6px">VTT</span>
+    </div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#9CA3AF">Sala #849-VAL</span>
+  </header>
+
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px 32px 40px">
+    <div style="width:100%;max-width:1120px;display:flex;flex-wrap:wrap;gap:32px">
+      <section style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <div>
+          <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:32px">Crônicas de Valen — Sessão #12</h1>
+          <p style="margin:8px 0 0;font-size:14px;color:#9CA3AF">Última cena: Taverna do Corvo Caolho</p>
+        </div>
+        <div style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#161922;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center">
+          <sc-if value="{{ camOn }}" hint-placeholder-val="{{ true }}">
+            <svg width="100%" height="100%" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-label="Prévia da sua câmera" role="img"><rect width="640" height="360" fill="#1F2430"/><circle cx="320" cy="150" r="66" fill="#3A4256"/><path d="M180 360c0-80 62-124 140-124s140 44 140 124z" fill="#3A4256"/></svg>
+          </sc-if>
+          <sc-if value="{{ camOff }}" hint-placeholder-val="{{ false }}">
+            <span style="color:#9CA3AF;font-size:14px">Câmera desligada</span>
+          </sc-if>
+          <div style="position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:10px">
+            <button onClick="{{ toggleMic }}" style="min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#0D0F14;color:#F3F4F6;font-size:13px;font-weight:600">{{ micLabel }}</button>
+            <button onClick="{{ toggleCam }}" style="min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#0D0F14;color:#F3F4F6;font-size:13px;font-weight:600">{{ camLabel }}</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;background:#161922;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px 16px">
+          <span style="font-size:13px;color:#9CA3AF;white-space:nowrap">Headset USB</span>
+          <div style="flex:1;display:flex;gap:3px;height:14px" aria-hidden="true">
+            <span style="flex:1;background:#10B981;border-radius:2px"></span><span style="flex:1;background:#10B981;border-radius:2px"></span><span style="flex:1;background:#10B981;border-radius:2px"></span><span style="flex:1;background:#10B981;border-radius:2px"></span><span style="flex:1;background:#10B981;border-radius:2px"></span><span style="flex:1;background:#10B981;border-radius:2px"></span><span style="flex:1;background:#10B981;border-radius:2px"></span><span style="flex:1;background:#1F2430;border-radius:2px"></span><span style="flex:1;background:#1F2430;border-radius:2px"></span><span style="flex:1;background:#1F2430;border-radius:2px"></span><span style="flex:1;background:#1F2430;border-radius:2px"></span>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#9CA3AF">-12 dB</span>
+        </div>
+      </section>
+
+      <section style="flex:1 1 340px;background:#161922;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+        <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:18px">Como você vai jogar?</h2>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button onClick="{{ pickPlayer }}" aria-pressed="{{ isPlayer }}" style="text-align:left;padding:14px 16px;border-radius:10px;border:2px solid {{ playerBorder }};background:{{ playerBg }};color:#F3F4F6">
+            <span style="display:block;font-weight:700;font-size:15px">Entrar como Jogador</span>
+            <span style="display:block;font-size:13px;color:#9CA3AF;margin-top:4px">Ficha acoplada, macros e visão tática</span>
+          </button>
+          <button onClick="{{ pickGm }}" aria-pressed="{{ isGm }}" style="text-align:left;padding:14px 16px;border-radius:10px;border:2px solid {{ gmBorder }};background:{{ gmBg }};color:#F3F4F6">
+            <span style="display:block;font-weight:700;font-size:15px">Entrar como Mestre</span>
+            <span style="display:block;font-size:13px;color:#9CA3AF;margin-top:4px">Escudo, busca de tokens e trilha por cena</span>
+          </button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#9CA3AF">JÁ NA MESA · 3 DE 4</span>
+          <div style="display:flex;justify-content:space-between;background:#0D0F14;border-radius:6px;padding:10px 12px;font-size:13px"><span>Bruno</span><span style="color:#F59E0B;font-family:'JetBrains Mono',monospace;font-size:11px">MESTRE</span></div>
+          <div style="display:flex;justify-content:space-between;background:#0D0F14;border-radius:6px;padding:10px 12px;font-size:13px"><span>Bia · Lyra</span><span style="color:#34D399;font-size:12px">Pronta</span></div>
+          <div style="display:flex;justify-content:space-between;background:#0D0F14;border-radius:6px;padding:10px 12px;font-size:13px"><span>Léo · Thar</span><span style="color:#34D399;font-size:12px">Pronto</span></div>
+        </div>
+        <sc-if value="{{ isPlayer }}" hint-placeholder-val="{{ true }}">
+          <a href="Narrativo.dc.html" style="margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:#6A48F5;color:#FFFFFF;font-weight:700;font-size:15px">Entrar na mesa como Jogador →</a>
+        </sc-if>
+        <sc-if value="{{ isGm }}" hint-placeholder-val="{{ false }}">
+          <a href="Mestre.dc.html" style="margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:#6A48F5;color:#FFFFFF;font-weight:700;font-size:15px">Entrar na mesa como Mestre →</a>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  state = { role: 'player', mic: true, cam: true };
+  renderVals() {
+    const p = this.state.role === 'player';
+    const on = '#7C5CFF', off = 'rgba(255,255,255,0.12)';
+    return {
+      isPlayer: p, isGm: !p,
+      playerBorder: p ? on : off, playerBg: p ? 'rgba(124,92,255,0.14)' : '#0D0F14',
+      gmBorder: p ? off : on, gmBg: p ? '#0D0F14' : 'rgba(124,92,255,0.14)',
+      pickPlayer: () => this.setState({ role: 'player' }),
+      pickGm: () => this.setState({ role: 'gm' }),
+      camOn: this.state.cam, camOff: !this.state.cam,
+      micLabel: this.state.mic ? 'Microfone ligado' : 'Microfone mudo',
+      camLabel: this.state.cam ? 'Câmera ligada' : 'Câmera desligada',
+      toggleMic: () => this.setState({ mic: !this.state.mic }),
+      toggleCam: () => this.setState({ cam: !this.state.cam })
+    };
+  }
+}
+</script>
+</body>
+</html>

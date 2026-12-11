@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Visualizador de Pistas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#A78BFA;text-decoration:none}a:hover{color:#C4B5FD}
+button,textarea{font-family:inherit}button{cursor:pointer}
+</style>
+</helmet>
+<div style="width:100%;height:100vh;min-height:720px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:40px;background-color:#05060A;background-image:linear-gradient(to right,rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,0.04) 1px,transparent 1px);background-size:48px 48px;color:#F3F4F6;font-family:Inter,sans-serif">
+  <div style="width:100%;max-width:1180px;height:100%;max-height:700px;display:flex;flex-direction:column;background:#161922;border:1px solid rgba(255,255,255,0.16);border-radius:14px;overflow:hidden">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.08)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:11px;font-weight:700;color:#090B0F;background:#F59E0B;border-radius:6px;padding:4px 8px">PISTA COMPARTILHADA</span>
+        <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:18px">Carta Selada do Conselheiro</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onClick="{{ zoomOut }}" aria-label="Diminuir zoom" style="width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#1F2430;color:#F3F4F6;font-size:18px">−</button>
+        <span style="width:52px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px">{{ zoomLabel }}</span>
+        <button onClick="{{ zoomIn }}" aria-label="Aumentar zoom" style="width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#1F2430;color:#F3F4F6;font-size:18px">+</button>
+        <button onClick="{{ save }}" style="min-height:44px;padding:0 16px;border-radius:10px;border:none;background:#6A48F5;color:#FFFFFF;font-size:13px;font-weight:600">{{ saveLabel }}</button>
+        <a href="Combate.dc.html" style="display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);color:#F3F4F6;font-size:13px">Fechar ✕</a>
+      </div>
+    </header>
+    <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap">
+      <div style="flex:999 1 520px;min-width:0;height:100%;overflow:auto;display:flex;background:#0D0F14;padding:24px;box-sizing:border-box">
+        <div style="margin:auto;flex:none;width:{{ paperW }};transition:width 0.2s">
+          <svg width="100%" viewBox="0 0 420 540" role="img" aria-label="Carta manuscrita em papel envelhecido com selo de cera vermelho">
+            <path d="M8 10l404-4-5 524-396 4z" fill="#E2D3B0"/>
+            <path d="M12 190h398M10 365h400" stroke="#C9B78F" stroke-width="2"/>
+            <g font-family="Georgia, serif" font-style="italic" font-size="19" fill="#3B2A1A">
+              <text x="44" y="70">Ao capitão da guarda do porto:</text>
+              <text x="44" y="130">O carregamento vindo de Al-Rimal</text>
+              <text x="44" y="164">não deve passar pela alfândega.</text>
+              <text x="44" y="230">Entregue a caixa selada ao nosso</text>
+              <text x="44" y="264">contato na Taverna do Corvo</text>
+              <text x="44" y="298">Caolho antes da lua nova.</text>
+              <text x="250" y="400">— V.</text>
+            </g>
+            <circle cx="210" cy="460" r="38" fill="#9B2C2C"/>
+            <circle cx="210" cy="460" r="27" fill="none" stroke="#C25B5B" stroke-width="3"/>
+            <path d="M196 450l14 26 14-26" fill="none" stroke="#F0C4C4" stroke-width="4"/>
+          </svg>
+        </div>
+      </div>
+      <aside style="flex:1 1 340px;display:flex;flex-direction:column;gap:12px;padding:20px;box-sizing:border-box;overflow:auto;border-left:1px solid rgba(255,255,255,0.08)">
+        <h2 style="margin:0;font-size:11px;font-weight:600;letter-spacing:0.08em;color:#9CA3AF">TRANSCRIÇÃO</h2>
+        <p style="margin:0;background:#0D0F14;border-radius:10px;padding:14px;font-size:14px;line-height:1.7">Ao capitão da guarda do porto: o carregamento vindo de Al-Rimal não deve passar pela alfândega. Entregue a caixa selada ao nosso contato na Taverna do Corvo Caolho antes da lua nova. — V.</p>
+        <label for="notas" style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#9CA3AF;margin-top:8px">ANOTAÇÕES DO GRUPO</label>
+        <textarea id="notas" rows="5" style="resize:vertical;box-sizing:border-box;width:100%;background:#0D0F14;border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:12px;color:#F3F4F6;font-size:14px;line-height:1.6" placeholder="O que o grupo descobriu?"></textarea>
+        <span style="margin-top:auto;font-size:12px;color:#9CA3AF">Enviada por Bruno (Mestre) · Pista #04</span>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  state = { zoom: 100, saved: false };
+  renderVals() {
+    const z = this.state.zoom;
+    return {
+      zoomLabel: z + '%',
+      paperW: Math.round(420 * z / 100) + 'px',
+      zoomIn: () => this.setState({ zoom: Math.min(180, z + 20) }),
+      zoomOut: () => this.setState({ zoom: Math.max(60, z - 20) }),
+      saveLabel: this.state.saved ? '✓ Salva no Diário' : 'Salvar no Diário',
+      save: () => this.setState({ saved: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "v": 3,
+  "attachments": {},
+  "createdOnFiles": { "v": 1, "at": "2026-12-11T01:11:59.308Z" },
+  "title": "Vertex VTT — Protótipo v1",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Artboard-8xon.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 810, "handmade": true, "title": "01 · Lobby", "expand": "fill", "is_interactive": true },
+    "Narrativo.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 810, "title": "02 · Jogador · Narrativo", "expand": "fill", "is_interactive": true },
+    "Combate.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 810, "title": "03 · Jogador · Combate", "expand": "fill", "is_interactive": true },
+    "Mestre.dc.html": { "x": 0, "y": 930, "w": 1440, "h": 810, "title": "04 · Mestre · Combate", "expand": "fill", "is_interactive": true },
+    "Pista.dc.html": { "x": 1520, "y": 930, "w": 1440, "h": 810, "title": "05 · Visualizador de Pistas", "expand": "fill", "is_interactive": true }
+  },
+  "order": ["Artboard-8xon.dc.html", "Narrativo.dc.html", "Combate.dc.html", "Mestre.dc.html", "Pista.dc.html"],
+  "notes": {},
+  "designSystems": []
+}
