@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertex VTT</title>
+<meta name="claude:search" content="Mesa de RPG online (VTT) com lobby para testar câmera e microfone, modo narrativo, combate em grid com movimento e ataques, ficha do jogador, escudo do mestre e leitor de pistas. Visual escuro com violeta e âmbar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: palco no centro, barra de cena em cima, painel acoplado à direita, dock embaixo. Nada flutua sobre o mapa. */
+:root{
+  color-scheme:dark;
+  --void:#08090D; --base:#0D0F14; --surface:#14171F; --raised:#1D212C; --hover:#262B39;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --text:#F3F4F6; --text-2:#A3AAB9;
+  --violet:#6A48F5; --violet-2:#7C5CFF; --violet-soft:#C4B5FD;
+  --amber:#F59E0B; --amber-soft:#FBBF24;
+  --hp:#10B981; --hp-soft:#34D399; --danger:#EF4444; --danger-soft:#FCA5A5; --mana:#06B6D4;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--text);font:14px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+input[type=range]{height:24px;cursor:pointer}
+:focus-visible{outline:2px solid var(--violet-soft);outline-offset:2px}
+[hidden]{display:none !important}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--text-2);font-size:13px}
+kbd{font:500 12px var(--mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--text-2)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--raised);font-weight:600;font-size:13px;transition:background .15s,transform .15s var(--ease)}
+.btn:hover:not(:disabled){background:var(--hover)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.btn.primary{background:var(--violet);border-color:transparent;color:#fff}
+.btn.primary:hover:not(:disabled){background:#5B39E6}
+.btn.amber{background:var(--amber);border-color:transparent;color:#14100A}
+.btn.amber:hover:not(:disabled){background:#E08E06}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-2)}
+.btn.icon{width:44px;padding:0}
+.btn.off{border-color:var(--danger);color:var(--danger-soft)}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px var(--display);letter-spacing:.02em}
+
+/* ---------- Lobby ---------- */
+#lobby{min-height:100%;display:flex;flex-direction:column;background:radial-gradient(900px 500px at 15% 0%,rgba(106,72,245,.16),transparent 70%),var(--void)}
+#lobby header{display:flex;justify-content:space-between;align-items:center;padding:20px 32px}
+.lobby-grid{flex:1;width:100%;max-width:1160px;margin:0 auto;padding:8px 32px 40px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-content:center}
+.stack{display:flex;flex-direction:column;gap:16px}
+.lobby-grid h1{font-size:clamp(28px,3.6vw,40px)}
+.preview{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.preview>svg,.preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.preview video{transform:scaleX(-1)}
+.preview .cam-off{position:absolute;inset:0;display:grid;place-items:center;background:var(--surface);color:var(--text-2)}
+.preview .bar{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px}
+.preview .bar .btn{background:rgba(13,15,20,.88)}
+.check{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.bars{flex:1;min-width:120px;display:flex;gap:3px;height:12px}
+.bars span{flex:1;border-radius:2px;background:var(--raised)}
+.bars span.on{background:var(--hp)}
+.panel-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;gap:20px}
+.role{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--base);transition:border-color .15s}
+.role:hover{border-color:var(--line-2)}
+.role[aria-pressed="true"]{border-color:var(--violet-2);background:rgba(124,92,255,.13)}
+.role .badge{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--raised)}
+.role[aria-pressed="true"] .badge{background:var(--violet);color:#fff}
+.role strong{display:block;font-size:15px}
+.people{display:flex;flex-direction:column;gap:8px}
+.person{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 12px var(--display);background:var(--raised);border:2px solid var(--hp)}
+.avatar.gm{border-color:var(--amber)}
+.person .muted{margin-left:auto}
+
+/* ---------- Mesa ---------- */
+#table{height:100%;min-height:640px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--base)}
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .left,.topbar .right{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar .right{justify-content:flex-end}
+.scene h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene .mode{font-size:12px;color:var(--violet-soft);display:flex;align-items:center;gap:6px}
+.scene .mode::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#table.combat .scene .mode{color:var(--amber-soft)}
+.initiative{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
+.initiative li{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;background:var(--base);border:1px solid transparent;color:var(--text-2);font-size:13px;transition:all .25s var(--ease)}
+.initiative li b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--raised);font:700 12px var(--mono)}
+.initiative li.now{border-color:var(--amber);background:rgba(245,158,11,.14);color:var(--text);font-weight:600}
+.initiative li.now b{background:var(--amber);color:#14100A}
+.segment{display:flex;gap:4px;padding:4px;background:var(--base);border-radius:12px}
+.segment button{min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--text-2);font-size:13px;font-weight:600}
+.segment button[aria-pressed="true"]{background:var(--violet);color:#fff}
+
+.middle{display:flex;min-height:0}
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--void)}
+.scene-art{flex:1;position:relative;overflow:hidden}
+.scene-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.firelight{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 54% 64%,rgba(255,130,30,.22),transparent 38%);mix-blend-mode:screen;animation:flicker 2.4s ease-in-out infinite}
+@keyframes flicker{30%{opacity:.55}55%{opacity:.9}75%{opacity:.45}}
+.maptools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.maptools .btn.icon{font-size:18px}
+#zoomPct{min-width:44px;text-align:center;font-size:12px}
+.attrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.attr{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:14px;background:linear-gradient(180deg,var(--raised),var(--base));border:1px solid var(--line-2)}
+.attr:hover{border-color:var(--violet-2)}
+.attr small{color:var(--text-2);font-size:12px;font-weight:600}
+.attr b{font:700 24px var(--display)}
+.attr i{font:500 12px var(--mono);font-style:normal;color:var(--violet-soft)}
+.skill{display:grid;grid-template-columns:10px 1fr auto 40px;align-items:center;gap:10px;min-height:44px;padding:0 10px;text-align:left;border-radius:10px;border:1px solid transparent;background:var(--base);flex:none}
+.skill:hover{border-color:var(--violet-2)}
+.skill .dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--text-2)}
+.skill .dot.on{background:var(--amber);border-color:var(--amber)}
+.skill b{font:700 14px var(--mono);text-align:right}
+.msg{padding:10px 12px;border-radius:12px;background:var(--base);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;flex:none}
+.msg small{display:block;color:var(--text-2);font-size:12px}
+.msg b{font:700 20px var(--mono);color:var(--amber-soft)}
+.chatform{display:flex;gap:8px;position:sticky;bottom:-12px;background:var(--surface);padding:8px 0}
+.place{position:absolute;top:16px;left:16px;padding:8px 14px;border-radius:10px;background:rgba(13,15,20,.82);font-size:13px}
+
+.hintbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);min-height:56px}
+#hint{font-size:13px;color:var(--text-2)}
+#hint b{color:var(--text)}
+.map-wrap{flex:1;position:relative;min-height:0}
+#map{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+.cell{fill:rgba(124,92,255,.07);stroke:rgba(196,181,253,.22);stroke-width:1;cursor:pointer}
+.cell:hover{fill:rgba(124,92,255,.45);stroke:#C4B5FD;stroke-width:2}
+.token{cursor:pointer;transition:transform .35s var(--ease);filter:drop-shadow(0 5px 4px rgba(0,0,0,.75))}
+#map{border-radius:12px;touch-action:none}
+.aim{fill:rgba(245,158,11,.06);stroke:rgba(251,191,36,.18);cursor:crosshair}
+.action.aiming{border-color:var(--amber);background:rgba(245,158,11,.12)}
+.result{display:flex;flex-direction:column;gap:4px;flex:none;border-color:var(--amber)}
+.result span{color:var(--text-2);font-size:12px}
+.action{flex:none}
+.avatar.foe{border-color:var(--danger)}
+#hint .btn{min-height:32px;margin-left:6px}
+.hintbar:has([data-aim-cancel]) .maptools{display:none}
+.token text{font:700 14px var(--display);fill:#F3F4F6;text-anchor:middle;pointer-events:none}
+.token:hover .disc{filter:brightness(1.35)}
+
+.side{width:360px;flex:none;display:flex;flex-direction:column;min-height:0;background:var(--surface);border-left:1px solid var(--line)}
+.hero{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.hero h2{font-size:17px}
+.meter-row{display:grid;grid-template-columns:44px 1fr 62px;align-items:center;gap:10px;font-size:12px}
+.meter-row .mono{text-align:right}
+.meter{height:8px;border-radius:99px;background:var(--base);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--hp);transition:width .4s var(--ease),background .3s}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--base);color:var(--text-2)}
+.chip b{color:var(--text)}
+.chip.spent{text-decoration:line-through;opacity:.6}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{flex:1;padding:0 4px;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;color:var(--text-2);font-weight:600;font-size:13px}
+.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--violet-2)}
+#tabBody{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.action{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;padding:10px;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--base);transition:border-color .15s,transform .15s var(--ease)}
+.action:hover:not(:disabled){border-color:var(--violet-2);transform:translateX(-2px)}
+.action:disabled{border-style:dashed;background:transparent}
+.action:disabled .ico,.action:disabled .formula{opacity:.4}
+.action .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(124,92,255,.16);color:var(--violet-soft)}
+.action strong{display:block;font-size:13px}
+.action small{display:block;color:var(--text-2);font-size:12px}
+.action small.why{color:var(--amber-soft)}
+.formula{font:700 12px var(--mono);padding:4px 8px;border-radius:6px;background:var(--violet);color:#fff}
+.box{padding:12px;border-radius:12px;background:var(--base);border:1px solid var(--line);font-size:13px}
+.box.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.field{width:100%;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--base)}
+textarea.field{resize:vertical;min-height:140px}
+.endturn{padding:12px 16px;border-top:1px solid var(--line)}
+.endturn .btn{width:100%;min-height:44px}
+
+.dock{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--surface);border-top:1px solid var(--line);flex-wrap:wrap}
+.voices{display:flex;gap:8px;flex-wrap:wrap}
+.voice{display:grid;grid-template-columns:32px 96px;gap:2px 8px;align-items:center;padding:6px 10px 6px 6px;border-radius:12px;background:var(--base);font-size:12px}
+.voice .avatar{grid-row:span 2}
+.voice input,.music input{width:100%;margin:0;accent-color:var(--violet-2)}
+.lastroll{flex:1;min-width:200px;display:flex;align-items:center;justify-content:center;gap:12px}
+.die{width:48px;height:48px;display:grid;place-items:center;font:700 18px var(--mono);background:var(--raised);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+.die.roll{animation:spin .45s var(--ease)}
+.die.crit{background:var(--hp);color:#04150F}
+.die.fail{background:var(--danger);color:#fff}
+@keyframes spin{from{transform:rotate(-200deg) scale(.5)}}
+#rollText{font-size:13px;max-width:360px}
+.music{display:flex;align-items:center;gap:10px}
+.eq{display:flex;align-items:flex-end;gap:2px;height:16px}
+.eq i{width:3px;background:var(--violet-soft);height:100%;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.3s}.eq i:nth-child(3){animation-delay:.6s}
+@keyframes eq{50%{height:25%}}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 10px 10px 16px;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:10;font-size:13px}
+dialog{padding:0;border:1px solid var(--line-2);border-radius:18px;background:var(--surface);color:var(--text);max-width:calc(100% - 32px);max-height:calc(100% - 32px)}
+dialog::backdrop{background:rgba(4,5,8,.78);backdrop-filter:blur(3px)}
+.dlg{padding:24px;display:flex;flex-direction:column;gap:14px;width:420px;max-width:100%}
+.dlg .row{display:flex;justify-content:flex-end;gap:8px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;font-size:13px}
+#clue{width:960px}
+.clue-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+.clue-head h2{font-size:18px}
+.clue-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);height:min(520px,65vh)}
+.paper-wrap{overflow:auto;background:var(--void);padding:20px;display:flex}
+.paper{margin:auto;flex:none;transition:width .2s var(--ease)}
+.transcript{padding:20px;overflow:auto;display:flex;flex-direction:column;gap:12px;line-height:1.7}
+
+@media (max-width:1100px){
+  .topbar{grid-template-columns:1fr auto}
+  .initiative{grid-column:1/-1;grid-row:2;overflow-x:auto}
+}
+@media (max-width:860px){
+  .lobby-grid{grid-template-columns:minmax(0,1fr);padding-inline:16px}
+  #table{height:auto}
+  .middle{flex-direction:column}
+  .stage{height:460px;flex:none}
+  .topbar{grid-template-columns:minmax(0,1fr)}
+  .topbar .right{justify-content:flex-start;flex-wrap:wrap}
+  .map-wrap{overflow:auto}
+  #map{min-width:620px}
+  .side{width:100%;border-left:0}
+  .clue-body{grid-template-columns:minmax(0,1fr);height:auto;max-height:65vh;overflow:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+<link rel="stylesheet" href="visual.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 32 32"><g fill="none" stroke-linejoin="round"><polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#7C5CFF" stroke-width="2.2"/><polygon points="16,8 23,20 9,20" stroke="#F3F4F6" stroke-width="1.6"/><path d="M16 3v5M28 10l-5 10M4 10l5 10" stroke="#7C5CFF" stroke-width="1.8"/></g><circle cx="16" cy="16" r="2" fill="#F59E0B"/></symbol>
+  <symbol id="sword" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.500 11.500M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20S3 15 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 15 12 20 12 20z"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .9-1 1.700M12 17h.01"/></symbol>
+  <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="scroll" viewBox="0 0 24 24"><path d="M6 3h12v15a3 3 0 0 1-3 3H6zM9 8h6M9 12h6"/></symbol>
+</svg>
+
+<!-- ================= LOBBY ================= -->
+<div id="lobby">
+  <header>
+    <div class="logo"><svg width="32" height="32"><use href="#logo"/></svg>VERTEX</div>
+    <span class="muted mono">Sala #849-VAL</span>
+  </header>
+  <main class="lobby-grid">
+    <section class="stack">
+      <div>
+        <h1>Crônicas de Valen</h1>
+        <p class="muted">Sessão 12 · Vocês pararam na Taverna do Corvo Caolho.</p>
+      </div>
+      <div class="preview">
+        <svg id="fakeCam" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Imagem de exemplo no lugar da câmera"><rect width="640" height="360" fill="#1D212C"/><circle cx="320" cy="140" r="62" fill="#353C4F"/><path d="M185 360c0-85 60-130 135-130s135 45 135 130z" fill="#353C4F"/></svg>
+        <video id="video" autoplay playsinline muted hidden></video>
+        <div class="cam-off" id="camOff" hidden>Sua câmera está desligada</div>
+        <div class="bar">
+          <button class="btn" id="micBtn"><svg class="i"><use href="#mic"/></svg><span>Microfone ligado</span></button>
+          <button class="btn" id="camBtn"><svg class="i"><use href="#cam"/></svg><span>Câmera ligada</span></button>
+        </div>
+      </div>
+      <div class="check">
+        <button class="btn" id="testBtn">Testar câmera e microfone</button>
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <p class="muted" id="deviceNote" role="status" style="width:100%">Opcional. A imagem acima é um exemplo até você testar.</p>
+      </div>
+    </section>
+    <section class="stack panel-card">
+      <h2>Como você vai jogar?</h2>
+      <div class="stack" role="group" aria-label="Papel na mesa" style="gap:10px">
+        <button class="role" aria-pressed="true" data-role="player"><span class="badge"><svg class="i"><use href="#sword"/></svg></span><span><strong>Jogador</strong><span class="muted">Controle Aisha Al-Rimal, feiticeira qareen</span></span></button>
+        <button class="role" aria-pressed="false" data-role="gm"><span class="badge"><svg class="i"><use href="#shield"/></svg></span><span><strong>Mestre</strong><span class="muted">Conduza a cena, os monstros e a trilha</span></span></button>
+      </div>
+      <div class="people">
+        <span class="muted">Já na mesa</span>
+        <div class="person"><span class="avatar gm">BR</span>Bruno<span class="muted">Mestre</span></div>
+        <div class="person"><span class="avatar">BI</span>Bia como Lyra<span class="muted">Pronta</span></div>
+        <div class="person"><span class="avatar">LÉ</span>Léo como Thar<span class="muted">Pronto</span></div>
+      </div>
+      <button class="btn primary" id="enterBtn" style="min-height:50px;font-size:15px;margin-top:auto">Entrar como Jogador</button>
+    </section>
+  </main>
+</div>
+
+<!-- ================= MESA ================= -->
+<div id="table" hidden>
+  <header class="topbar">
+    <div class="left">
+      <button class="btn icon ghost" id="leaveBtn" aria-label="Sair da mesa" title="Sair da mesa"><svg class="i"><use href="#exit"/></svg></button>
+      <div class="scene"><h1 id="sceneName"></h1><span class="mode" id="modeName"></span></div>
+    </div>
+    <ol class="initiative" id="initiative" aria-label="Ordem de iniciativa"></ol>
+    <div class="right">
+      <div class="segment" id="modeSwitch" role="group" aria-label="Modo da cena">
+        <button data-mode="story">Narrativo</button><button data-mode="combat">Combate</button>
+      </div>
+      <button class="btn" id="roleBtn"></button>
+      <button class="btn" id="clueBtn"><svg class="i"><use href="#scroll"/></svg><span id="clueLabel">Pista</span></button>
+      <button class="btn icon" id="panelBtn" aria-label="Mostrar ou esconder o painel (P)" title="Painel (P)"><svg class="i"><use href="#panel"/></svg></button>
+      <button class="btn icon" id="helpBtn" aria-label="Ajuda e atalhos" title="Ajuda (?)"><svg class="i"><use href="#help"/></svg></button>
+    </div>
+  </header>
+
+  <div class="middle">
+    <main class="stage">
+      <div class="scene-art" id="story">
+        <img id="tavernImg" alt="Taverna numa noite chuvosa, com lareira acesa, lampiões e uma figura encapuzada">
+        <div class="firelight" aria-hidden="true"></div>
+        <div class="place">Distrito das Docas · Meia-noite · Chuva forte</div>
+      </div>
+
+      <div class="stack" id="battle" style="flex:1;min-height:0;gap:0">
+        <div class="hintbar">
+          <p id="hint" role="status"></p>
+          <div class="maptools">
+            <button class="btn" id="undoMove" hidden>Desfazer movimento <kbd>Z</kbd></button>
+            <div class="segment" role="group" aria-label="Escolher mapa"><button data-map="crypt" aria-pressed="true">Cripta</button><button data-map="city" aria-pressed="false">Cidade</button><button data-map="custom" aria-pressed="false" hidden>Meu mapa</button></div>
+            <button class="btn" id="uploadBtn">Enviar mapa</button>
+            <input type="file" id="mapFile" accept="image/*" hidden>
+            <button class="btn icon" id="mapOut" aria-label="Afastar o mapa">−</button>
+            <span class="mono" id="zoomPct">100%</span>
+            <button class="btn icon" id="mapIn" aria-label="Aproximar o mapa">+</button>
+          </div>
+        </div>
+        <div class="map-wrap"><svg id="map" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" aria-label="Mapa tático em grid. Use as setas para mover quem está na vez."></svg></div>
+      </div>
+    </main>
+
+    <aside class="side" id="side">
+      <div class="hero" id="hero"></div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div id="tabBody" role="tabpanel" tabindex="-1"></div>
+      <div class="endturn" id="endTurnWrap"><button class="btn amber" id="endTurn"></button></div>
+    </aside>
+  </div>
+
+  <footer class="dock">
+    <button class="btn icon" id="dockMic" aria-label="Ligar ou desligar microfone (M)" title="Microfone (M)"><svg class="i"><use href="#mic"/></svg></button>
+    <div class="voices" id="voices"></div>
+    <div class="lastroll" role="status"><div class="die" id="die">20</div><div id="rollText"><span class="muted">Nenhuma rolagem ainda</span></div><button class="btn" id="d20">Rolar d20 <kbd>R</kbd></button></div>
+    <div class="music" id="music"></div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="btn" id="toastBtn"></button></div>
+
+<dialog id="leaveDlg" aria-labelledby="leaveTitle">
+  <form method="dialog" class="dlg"><h2 id="leaveTitle">Sair da mesa?</h2><p class="muted">Seu grupo continua jogando. Você pode voltar pelo lobby a qualquer momento.</p><div class="row"><button class="btn" value="stay">Continuar jogando</button><button class="btn primary" value="leave">Sair da mesa</button></div></form>
+</dialog>
+
+<dialog id="helpDlg" aria-labelledby="helpTitle">
+  <form method="dialog" class="dlg"><h2 id="helpTitle">Como jogar</h2><p class="muted">No combate, clique num quadrado roxo para andar, clique no alvo e depois na habilidade. Habilidades em área pedem um clique no mapa. No mapa, aliados são círculos e inimigos são quadrados.</p>
+    <div class="keys"><kbd>← ↑ → ↓</kbd><span>Mover seu personagem</span><kbd>Z</kbd><span>Desfazer movimento</span><kbd>R</kbd><span>Rolar d20</span><kbd>P</kbd><span>Mostrar ou esconder o painel</span><kbd>M</kbd><span>Ligar ou desligar o microfone</span><kbd>Esc</kbd><span>Fechar janelas</span></div>
+    <div class="row"><button class="btn primary">Entendi</button></div></form>
+</dialog>
+
+<dialog id="clue" aria-labelledby="clueTitle">
+  <div class="clue-head">
+    <h2 id="clueTitle">Carta selada do conselheiro</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn icon" id="zoomOut" aria-label="Diminuir zoom">−</button><span class="mono" id="zoomLabel">100%</span><button class="btn icon" id="zoomIn" aria-label="Aumentar zoom">+</button>
+      <button class="btn primary" id="saveClue">Salvar no diário</button>
+      <button class="btn" id="closeClue">Fechar</button>
+    </div>
+  </div>
+  <div class="clue-body">
+    <div class="paper-wrap">
+      <div class="paper" id="paper" style="width:340px">
+        <svg width="100%" viewBox="0 0 420 540" role="img" aria-label="Carta manuscrita com selo de cera vermelho"><path d="M8 10l404-4-5 524-396 4z" fill="#E2D3B0"/><g font-family="Georgia,serif" font-style="italic" font-size="19" fill="#3B2A1A"><text x="44" y="70">Ao capitão da guarda do porto:</text><text x="44" y="130">O carregamento vindo de Al-Rimal</text><text x="44" y="164">não deve passar pela alfândega.</text><text x="44" y="230">Entregue a caixa selada ao nosso</text><text x="44" y="264">contato na Taverna do Corvo</text><text x="44" y="298">Caolho antes da lua nova.</text><text x="250" y="390">— V.</text></g><circle cx="210" cy="460" r="38" fill="#9B2C2C"/><path d="M196 450l14 26 14-26" fill="none" stroke="#F0C4C4" stroke-width="4"/></svg>
+      </div>
+    </div>
+    <div class="transcript"><h3>Transcrição</h3><p>Ao capitão da guarda do porto: o carregamento vindo de Al-Rimal não deve passar pela alfândega. Entregue a caixa selada ao nosso contato na Taverna do Corvo Caolho antes da lua nova. — V.</p><p class="muted">Enviada por Bruno, o Mestre.</p></div>
+  </div>
+</dialog>
+
+<script src="art.js"></script>
+<script src="realista.js"></script>
+<script src="fichas.js"></script>
+<script src="combate.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const icon = (name) => `<svg class="i"><use href="#${name}"/></svg>`;
+const d = (sides) => Math.floor(Math.random() * sides) + 1;
+
+/* ---------- Estado ---------- */
+const CELL = 60;
+const WALLS = ['3,2', '10,2', '10,7', '7,6'];
+let role = 'player', mode = 'story', tokens = start(), turn = 'kae', target = 'gob';
+let move = 6, acted = false, lastMove = null, tab = 'actions', aim = null, lastResult = null;
+let mapKind = 'crypt', mapZoom = 1, mapCenter = [480, 300], dragged = false;
+const maps = {};
+const mapImage = () => (maps[mapKind] ||= mapKind === 'city' ? ART.city() : ART.crypt(WALLS));
+const chat = [{ who: 'Bruno (Mestre)', text: 'A porta da cripta range. Rolem iniciativa.' }];
+const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const signed = (n) => (n >= 0 ? '+' + n : '−' + Math.abs(n));
+let clueSaved = false, track = 'Taverna', query = '', added = 0, timer = null, toastTimer = null, mic = true, cam = true, stream = null;
+let notes = 'Se o Ogro cair abaixo de 15 PV, dois emboscadores entram pela porta norte.';
+try { notes = localStorage.getItem('vertex-notes') ?? notes; } catch (e) {}
+
+/* ---------- Avisos e rolagens ---------- */
+/* Erros (sticky) ficam na tela até a pessoa fechar. Avisos com ação duram mais. */
+function toast(text, label = 'Ok', action, sticky) {
+  clearTimeout(toastTimer);
+  $('toastText').textContent = text;
+  $('toastBtn').textContent = label;
+  $('toastBtn').onclick = () => { $('toast').hidden = true; if (action) action(); };
+  $('toast').hidden = false;
+  if (!sticky) toastTimer = setTimeout(() => ($('toast').hidden = true), action ? 10000 : 5000);
+}
+['mouseenter', 'focusin'].forEach((type) => $('toast').addEventListener(type, () => clearTimeout(toastTimer)));
+function showRoll(value, text, die, lines) {
+  const el = $('die');
+  el.className = 'die';
+  void el.offsetWidth;
+  el.className = 'die roll' + (die === 20 ? ' crit' : die === 1 ? ' fail' : '');
+  el.textContent = value;
+  $('rollText').textContent = text;
+  chat.push({ who: lines ? 'Combate' : 'Rolagem', text, total: value, lines });
+  if (tab === 'chat') keepFocus(drawSide);
+}
+function check(name, mod) {
+  const die = d(20);
+  const text = `${name}: dado ${die}${mod ? (mod > 0 ? ' + ' : ' − ') + Math.abs(mod) : ''}`;
+  showRoll(die + mod, text, die);
+  Dice3D.show([{ sides: 20, value: die }], `${text} = ${die + mod}`);
+  return die + mod;
+}
+/* Mensagem do chat. "/r 2d6+3" rola dados. */
+function send(input) {
+  const text = input.trim();
+  if (!text) return;
+  const m = text.match(/^\/r(?:oll)?\s+(\d{1,2})d(\d{1,3})\s*(?:([+-])\s*(\d{1,3}))?$/i);
+  if (m && +m[1] > 0 && +m[2] > 1) {
+    rollFree(+m[1], +m[2], m[4] ? (m[3] === '-' ? -m[4] : +m[4]) : 0);
+  } else if (text.startsWith('/')) {
+    toast('Comando não reconhecido. Para rolar dados, escreva /r 2d6+3', 'Fechar', undefined, true);
+    return;
+  } else {
+    chat.push({ who: 'Você', text });
+  }
+  keepFocus(drawSide);
+  if ($('chatInput')) { $('chatInput').value = ''; $('chatInput').focus(); }
+}
+
+/* ---------- Desenho ---------- */
+function drawMap() {
+  const line = mapKind === 'city' ? '#2b2112' : '#fff';
+  let svg = `<defs><radialGradient id="allyFill" cx=".35" cy=".3" r=".8"><stop stop-color="#3FA58A"/><stop offset="1" stop-color="#0B241E"/></radialGradient><radialGradient id="foeFill" cx=".35" cy=".3" r=".85"><stop stop-color="#B4485A"/><stop offset="1" stop-color="#2A0D13"/></radialGradient></defs>`;
+  svg += `<image href="${mapImage()}" width="960" height="600" preserveAspectRatio="xMidYMid slice"/>`;
+  for (let x = 1; x <= 15; x++) svg += `<path d="M${x * CELL} 60V540" stroke="${line}" stroke-opacity=".17"/>`;
+  for (let y = 1; y <= 9; y++) svg += `<path d="M60 ${y * CELL}H900" stroke="${line}" stroke-opacity=".17"/>`;
+  if (canControl() && aim === null && move) {
+    const me = actor(), key = actorKey();
+    for (let x = me.x - move; x <= me.x + move; x++) for (let y = me.y - move; y <= me.y + move; y++)
+      if (!blocked(x, y) && fits(me, x, y, key)) svg += `<rect class="cell" data-x="${x}" data-y="${y}" x="${x * CELL + 3}" y="${y * CELL + 3}" width="54" height="54" rx="8"/>`;
+  }
+  alive().forEach((k) => {
+    const t = tokens[k], s = t.size * CELL, r = s / 2 - 7, ratio = t.hp / t.max;
+    svg += `<g class="token" data-token="${k}" tabindex="0" role="button" aria-label="${t.name}, ${t.ally ? 'aliado' : 'inimigo'}, ${t.hp} de ${t.max} pontos de vida" transform="translate(${t.x * CELL} ${t.y * CELL})">`;
+    if (k === turn) svg += `<circle cx="${s / 2}" cy="${s / 2}" r="${r + 6}" fill="none" stroke="#F59E0B" stroke-width="3"/>`;
+    if (k === target && k !== actorKey()) svg += `<rect x="1" y="1" width="${s - 2}" height="${s - 2}" rx="10" fill="none" stroke="${isFoe(actorKey(), k) ? '#FCA5A5' : '#6EE7B7'}" stroke-width="2" stroke-dasharray="10 6"/>`;
+    /* Forma + cor: quem não distingue vermelho de verde também identifica o lado. */
+    svg += t.ally
+      ? `<circle class="disc" cx="${s / 2}" cy="${s / 2}" r="${r}" fill="url(#allyFill)" stroke="#34D399" stroke-width="3.5"/><circle cx="${s / 2}" cy="${s / 2}" r="${r - 4}" fill="none" stroke="#fff" stroke-opacity=".22"/>`
+      : `<rect class="disc" x="${s / 2 - r}" y="${s / 2 - r}" width="${r * 2}" height="${r * 2}" rx="8" fill="url(#foeFill)" stroke="#F87171" stroke-width="3.5"/><rect x="${s / 2 - r + 4}" y="${s / 2 - r + 4}" width="${r * 2 - 8}" height="${r * 2 - 8}" rx="5" fill="none" stroke="#fff" stroke-opacity=".2"/>`;
+    if (t.image) {
+      const shape = t.ally ? `<circle cx="${s / 2}" cy="${s / 2}" r="${r - 2}"/>` : `<rect x="${s / 2 - r + 2}" y="${s / 2 - r + 2}" width="${r * 2 - 4}" height="${r * 2 - 4}" rx="6"/>`;
+      svg += `<clipPath id="clip-${k}">${shape}</clipPath><image href="${t.image}" x="${s / 2 - r}" y="${s / 2 - r}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-${k})"/>`;
+    } else svg += `<text x="${s / 2}" y="${s / 2 + 5}">${t.short}</text>`;
+    svg += `<rect x="10" y="${s - 8}" width="${s - 20}" height="5" rx="2" fill="#0B0D12"/><rect x="10" y="${s - 8}" width="${(s - 20) * ratio}" height="5" rx="2" fill="${ratio > .5 ? '#10B981' : '#EF4444'}"/></g>`;
+  });
+  if (aim !== null) {
+    const me = actor(), a = me.abilities[aim];
+    for (let x = 1; x <= 14; x++) for (let y = 1; y <= 8; y++)
+      if (directional(a.shape) || gap(cellsOf(me), x, y) <= a.range) svg += `<rect class="aim" data-x="${x}" data-y="${y}" x="${x * CELL}" y="${y * CELL}" width="60" height="60"/>`;
+    svg += `<g id="blast"></g>`;
+  }
+  $('map').innerHTML = svg;
+  setView();
+}
+/* Mostra a área que será atingida enquanto o mouse passa pelo mapa (ou pelas peças). */
+$('map').addEventListener('pointerover', (e) => {
+  if (aim === null) return;
+  const cell = e.target.closest('.aim'), token = e.target.closest('[data-token]');
+  const spot = cell ? [+cell.dataset.x, +cell.dataset.y] : token ? [tokens[token.dataset.token].x, tokens[token.dataset.token].y] : null;
+  if (!spot) return;
+  const a = actor().abilities[aim];
+  $('blast').innerHTML = shapeSvg(a.shape, a.area, centerOf(actor()), [spot[0] + .5, spot[1] + .5]);
+});
+function setView() {
+  const w = 960 / mapZoom, h = 600 / mapZoom;
+  mapCenter = [Math.min(960 - w / 2, Math.max(w / 2, mapCenter[0])), Math.min(600 - h / 2, Math.max(h / 2, mapCenter[1]))];
+  $('map').setAttribute('viewBox', `${mapCenter[0] - w / 2} ${mapCenter[1] - h / 2} ${w} ${h}`);
+  $('zoomPct').textContent = Math.round(mapZoom * 100) + '%';
+  $('mapOut').disabled = mapZoom <= 1;
+  $('mapIn').disabled = mapZoom >= 3;
+}
+/* Aproxima centralizando em quem está jogando. */
+function zoomMap(step) {
+  const t = tokens[turn];
+  mapZoom = Math.min(3, Math.max(1, mapZoom + step));
+  mapCenter = [(t.x + t.size / 2) * CELL, (t.y + t.size / 2) * CELL];
+  setView();
+}
+function setMap(kind) {
+  mapKind = kind;
+  lastMove = null;
+  document.querySelectorAll('[data-map]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.map === kind));
+  render();
+}
+$('mapIn').onclick = () => zoomMap(.5);
+$('mapOut').onclick = () => zoomMap(-.5);
+document.querySelectorAll('[data-map]').forEach((b) => (b.onclick = () => setMap(b.dataset.map)));
+$('uploadBtn').onclick = () => $('mapFile').click();
+$('mapFile').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('Esse arquivo não é uma imagem. Escolha um JPG ou PNG.', 'Fechar', undefined, true); return; }
+  const reader = new FileReader();
+  reader.onload = () => { maps.custom = reader.result; document.querySelector('[data-map="custom"]').hidden = false; setMap('custom'); };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+};
+/* Arrastar para mover o mapa aproximado, e roda do mouse para zoom. */
+(function () {
+  let drag = null;
+  $('map').addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, center: mapCenter }; dragged = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || mapZoom <= 1) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < 6) return;
+    dragged = true;
+    const scale = $('map').getScreenCTM().a;
+    mapCenter = [drag.center[0] - dx / scale, drag.center[1] - dy / scale];
+    setView();
+  });
+  window.addEventListener('pointerup', () => (drag = null));
+  $('map').addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); dragged = false; } });
+  $('map').addEventListener('wheel', (e) => { e.preventDefault(); mapZoom = Math.min(3, Math.max(1, mapZoom - Math.sign(e.deltaY) * .25)); setView(); }, { passive: false });
+})();
+
+/* Redesenhar apaga o elemento focado. Isto devolve o foco do teclado ao mesmo controle. */
+function keepFocus(draw) {
+  const el = document.activeElement, area = el && el.closest('#tabs,#tabBody,#map,#music');
+  const keys = ['data-tab', 'data-act', 'data-token', 'data-check', 'data-track', 'data-hp', 'data-add', 'data-sheet'];
+  const key = area && keys.find((k) => el.hasAttribute(k));
+  let selector = key && `[${key}="${el.getAttribute(key)}"]`;
+  if (key === 'data-hp') selector += `[data-by="${el.dataset.by}"]`;
+  draw();
+  if (!area || el.isConnected) return;
+  const same = selector && area.querySelector(selector);
+  (same && !same.disabled ? same : $('tabBody')).focus();
+}
+function render() { keepFocus(paint); }
+
+function paint() {
+  const combat = mode === 'combat', gm = role === 'gm';
+  $('table').classList.toggle('combat', combat);
+  $('sceneName').textContent = combat ? 'Cripta velha' : 'Taverna do Corvo Caolho';
+  $('modeName').textContent = combat ? 'Combate' : 'Modo narrativo';
+  $('story').hidden = combat;
+  $('battle').hidden = !combat;
+  $('initiative').innerHTML = combat ? order().map((k) => `<li class="${k === turn ? 'now' : ''}" ${k === turn ? 'aria-current="step"' : ''}><b>${Math.floor(tokens[k].init)}</b>${tokens[k].name}</li>`).join('') : '';
+  document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  $('clueLabel').textContent = gm ? 'Enviar pista' : 'Pista';
+  $('roleBtn').textContent = gm ? 'Ver como Jogador' : 'Ver como Mestre';
+  const me = actor();
+  $('hint').innerHTML = aim !== null ? `<b>${me.abilities[aim].name}:</b> ${directional(me.abilities[aim].shape) ? 'aponte para onde vai sair e clique.' : 'clique no centro da área.'} <button class="btn" data-aim-target>Mirar no alvo</button> <button class="btn" data-aim-cancel>Cancelar</button>`
+    : !canControl() ? (me.hp <= 0 ? `<b>${me.name}</b> caiu.` : `Vez de <b>${tokens[turn].name}</b>. Aguarde o Mestre.`)
+    : acted ? `Ação usada. Ainda dá para andar <b>${meters(move)}</b> ou encerrar o turno.`
+    : `<b>${gm ? 'Vez de ' + me.name : 'Seu turno'}.</b> Clique no alvo no mapa e depois na habilidade.`;
+  $('undoMove').hidden = !lastMove;
+  if (combat) drawMap();
+  drawSide();
+  drawMusic();
+}
+
+function drawMusic() {
+  $('music').innerHTML = `<div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>` + (role === 'gm'
+    ? `<span class="muted">Trilha</span><div class="segment">${['Taverna', 'Tensão', 'Batalha', 'Drama'].map((t) => `<button data-track="${t}" aria-pressed="${t === track}">${t}</button>`).join('')}</div>`
+    : `<label style="font-size:12px;width:130px">Trilha: ${track}<input type="range" value="60"></label>`);
+}
+
+function setMode(next) {
+  mode = next;
+  track = next === 'combat' ? 'Batalha' : 'Taverna';
+  aim = null;
+  if (next === 'combat' && (!foes().length || tokens.kae.hp <= 0)) { tokens = start(); turn = 'kae'; target = 'gob'; move = tokens.kae.speed; acted = false; lastResult = null; }
+  render();
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act],[data-tab],[data-check],[data-mode],[data-track],[data-add],[data-hp],[data-open-clue],[data-token],[data-sheet],[data-aim-target],[data-aim-cancel],.cell,.aim');
+  if (!el) return;
+  const data = el.dataset;
+  if (el.classList.contains('cell')) moveTo(Number(data.x), Number(data.y));
+  else if (el.classList.contains('aim')) castArea(Number(data.x), Number(data.y));
+  else if ('aimCancel' in data) { aim = null; render(); }
+  else if ('aimTarget' in data) { const t = tokens[target]; if (t && t.hp > 0) castArea(t.x, t.y); }
+  else if (data.sheet) openSheet(data.sheet);
+  else if (data.token) selectToken(data.token);
+  else if (data.act) act(Number(data.act));
+  else if (data.tab) { tab = data.tab; keepFocus(drawSide); }
+  else if (data.check) {
+    check(data.check, Number(data.mod));
+  }
+  else if (data.mode) setMode(data.mode);
+  else if (data.track) { track = data.track; keepFocus(drawMusic); toast(`Trilha da mesa: ${track}`); }
+  else if (data.add) addMonster(data.add);
+  else if (data.hp) { const t = tokens[data.hp]; t.hp = Math.min(t.max, Math.max(0, t.hp + Number(data.by))); afterAction(); }
+  else if ('openClue' in data) $('clue').showModal();
+});
+document.addEventListener('keydown', (e) => {
+  if ($('table').hidden || document.querySelector('dialog[open]') || e.target.closest('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (e.target.dataset.tab && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const list = [...$('tabs').children], step = e.key === 'ArrowRight' ? 1 : -1;
+    const next = list[(list.indexOf(e.target) + step + list.length) % list.length];
+    next.focus();
+    next.click();
+  }
+  else if (e.key === 'Escape' && aim !== null) { aim = null; render(); }
+  else if (arrows[e.key] && mode === 'combat') { e.preventDefault(); moveTo(actor().x + arrows[e.key][0], actor().y + arrows[e.key][1]); }
+  else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.token) { e.preventDefault(); selectToken(e.target.dataset.token); }
+  else if (e.key.toLowerCase() === 'r') check('d20', 0);
+  else if (e.key.toLowerCase() === 'z') undo();
+  else if (e.key.toLowerCase() === 'p') $('side').hidden = !$('side').hidden;
+  else if (e.key.toLowerCase() === 'm') toggleMic();
+  else if (e.key === '?') $('helpDlg').showModal();
+});
+
+$('d20').onclick = () => check('d20', 0);
+/* Protótipo sem servidor: o mesmo navegador alterna entre as duas visões. */
+$('roleBtn').onclick = () => {
+  document.querySelector(`[data-role="${role === 'gm' ? 'player' : 'gm'}"]`).click();
+  aim = null;
+  render();
+};
+$('undoMove').onclick = undo;
+$('endTurn').onclick = nextTurn;
+$('panelBtn').onclick = () => ($('side').hidden = !$('side').hidden);
+$('helpBtn').onclick = () => $('helpDlg').showModal();
+$('leaveBtn').onclick = () => { $('leaveDlg').returnValue = ''; $('leaveDlg').showModal(); };
+$('leaveDlg').onclose = () => {
+  if ($('leaveDlg').returnValue !== 'leave') return;
+  clearTimeout(timer);
+  $('table').hidden = true; $('toast').hidden = true; $('lobby').hidden = false;
+};
+$('clueBtn').onclick = () => {
+  if (role === 'gm') toast('Pista enviada para os 3 jogadores', 'Ver pista', () => $('clue').showModal());
+  else $('clue').showModal();
+};
+$('closeClue').onclick = () => $('clue').close();
+$('saveClue').onclick = () => { clueSaved = true; $('saveClue').textContent = 'Salva no diário'; $('saveClue').disabled = true; drawSide(); };
+let zoom = 100;
+const setZoom = (v) => { zoom = Math.min(200, Math.max(60, v)); $('paper').style.width = 3.4 * zoom + 'px'; $('zoomLabel').textContent = zoom + '%'; };
+$('zoomIn').onclick = () => setZoom(zoom + 20);
+$('zoomOut').onclick = () => setZoom(zoom - 20);
+
+$('tavernImg').src = ART.tavern();
+applyHero();
+
+$('voices').innerHTML =[['BR', 'Bruno', 80, 'gm'], ['BI', 'Bia', 100, ''], ['LÉ', 'Léo', 45, '']]
+  .map(([i, name, v, c]) => `<label class="voice"><span class="avatar ${c}">${i}</span><span>${name}</span><input type="range" value="${v}" aria-label="Volume de ${name}"></label>`).join('');
+
+/* ---------- Lobby ---------- */
+document.querySelectorAll('[data-role]').forEach((button) => {
+  button.onclick = () => {
+    role = button.dataset.role;
+    document.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-pressed', b === button));
+    $('enterBtn').textContent = 'Entrar como ' + (role === 'gm' ? 'Mestre' : 'Jogador');
+  };
+});
+$('enterBtn').onclick = () => {
+  $('lobby').hidden = true; $('table').hidden = false;
+  window.scrollTo(0, 0);
+  if (role === 'gm') { move = tokens[turn].speed; acted = false; target = nearestFoe(turn) || target; }
+  setMode(role === 'gm' ? 'combat' : mode);
+  if (role === 'player' && mode === 'story') toast('O Mestre enviou uma pista', 'Abrir', () => $('clue').showModal());
+};
+
+const bars = Array.from({ length: 18 }, () => $('bars').appendChild(document.createElement('span')));
+function drawDevices() {
+  $('micBtn').querySelector('span').textContent = mic ? 'Microfone ligado' : 'Microfone mudo';
+  $('camBtn').querySelector('span').textContent = cam ? 'Câmera ligada' : 'Câmera desligada';
+  $('micBtn').classList.toggle('off', !mic);
+  $('dockMic').classList.toggle('off', !mic);
+  $('camBtn').classList.toggle('off', !cam);
+  $('camOff').hidden = cam;
+  $('video').hidden = !(cam && stream);
+  if (stream) { stream.getAudioTracks().forEach((t) => (t.enabled = mic)); stream.getVideoTracks().forEach((t) => (t.enabled = cam)); }
+}
+function toggleMic() { mic = !mic; drawDevices(); if (!$('table').hidden) toast(mic ? 'Microfone ligado' : 'Microfone mudo'); }
+$('micBtn').onclick = toggleMic;
+$('dockMic').onclick = toggleMic;
+$('camBtn').onclick = () => { cam = !cam; drawDevices(); };
+$('testBtn').onclick = async () => {
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); }
+  catch (error) {
+    $('deviceNote').textContent = 'Sem acesso à câmera ou ao microfone. Abra o arquivo no navegador e clique em “Permitir”. Você pode entrar mesmo assim.';
+    return;
+  }
+  $('video').srcObject = stream;
+  $('testBtn').hidden = true;
+  $('deviceNote').textContent = 'Tudo conectado. Fale algo e veja as barras se mexerem.';
+  drawDevices();
+  const audio = new AudioContext(), analyser = audio.createAnalyser(), samples = new Uint8Array(analyser.fftSize);
+  audio.createMediaStreamSource(stream).connect(analyser);
+  (function tick() {
+    analyser.getByteTimeDomainData(samples);
+    const peak = samples.reduce((m, v) => Math.max(m, Math.abs(v - 128)), 0) / 128;
+    const level = mic ? Math.round(Math.min(1, peak * 2) * bars.length) : 0;
+    bars.forEach((b, i) => b.classList.toggle('on', i < level));
+    requestAnimationFrame(tick);
+  })();
+};
+</script>
+<script src="ficha-tela.js"></script>
+<script src="dados3d.js"></script>
+<script src="medir.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
